@@ -1,0 +1,29 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/plus-jakarta-sans';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 245 248 252; --card: 255 255 255; --fg: 16 24 40; --muted: 102 112 133; --line: 228 233 241; --soft: 238 243 250;
+  --chart-grid: #e6ebf2; --chart-text: #667085;
+}
+.dark {
+  --bg: 11 16 28; --card: 18 26 43; --fg: 235 240 250; --muted: 152 162 179; --line: 36 48 72; --soft: 24 34 56;
+  --chart-grid: #26334d; --chart-text: #98a2b3;
+}
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+body { @apply bg-bg text-fg font-sans antialiased; }
+h1, h2, h3, h4 { @apply font-display tracking-tight; }
+:focus-visible { outline: 2px solid #3978F6; outline-offset: 2px; border-radius: 6px; }
+.skeleton { @apply relative overflow-hidden rounded-lg bg-soft; }
+.skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(255 255 255 / .35), transparent); animation: shimmer 1.4s infinite; }
+.dark .skeleton::after { background: linear-gradient(90deg, transparent, rgb(255 255 255 / .06), transparent); }
+.glass { @apply bg-card/70 backdrop-blur-xl border border-line/80; }
+.grid-bg { background-image: radial-gradient(circle at 1px 1px, rgb(57 120 246 / .18) 1px, transparent 0); background-size: 26px 26px; }
+.recharts-text { fill: var(--chart-text); }
+.recharts-cartesian-grid line { stroke: var(--chart-grid); }
+.recharts-tooltip-wrapper { outline: none; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+@media print { aside, header, .no-print { display: none !important; } }

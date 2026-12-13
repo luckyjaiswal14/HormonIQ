@@ -1,0 +1,27 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+sqlalchemy>=2.0
+alembic>=1.13
+pydantic>=2.6
+pydantic-settings>=2.2
+pyjwt>=2.8
+bcrypt>=4.1
+python-multipart>=0.0.9
+email-validator>=2.1
+numpy
+pandas
+scikit-learn
+imbalanced-learn
+opencv-python-headless
+pillow
+pydicom
+shap
+lime
+reportlab
+matplotlib
+torch
+torchvision
+# optional: boto3 (S3-compatible storage), psycopg[binary] (PostgreSQL)
+# dev
+pytest
+httpx

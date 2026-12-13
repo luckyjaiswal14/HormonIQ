@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: hormoniq, POSTGRES_PASSWORD: hormoniq, POSTGRES_DB: hormoniq }
+    volumes: [pgdata:/var/lib/postgresql/data]
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://hormoniq:hormoniq@db:5432/hormoniq
+      SECRET_KEY: ${SECRET_KEY:-dev-only-change-me}
+      CORS_ORIGINS: http://localhost:8080
+      DEMO_MODE: "true"
+    volumes: [./backend/model_store:/app/model_store, uploads:/app/storage]
+    depends_on: [db]
+  frontend:
+    build: ./frontend
+    ports: ["8080:80"]
+    depends_on: [backend]
+volumes: { pgdata: {}, uploads: {} }

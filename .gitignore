@@ -1,0 +1,12 @@
+.venv/
+data_images/
+__pycache__/
+*.pyc
+node_modules/
+dist/
+.env
+*.db
+backend/storage/
+backend/model_store/*.pt
+.DS_Store
+*.tar.gz
