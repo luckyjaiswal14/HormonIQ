@@ -35,7 +35,7 @@ def create_app() -> FastAPI:
     s = get_settings()
     app = FastAPI(title="HormonIQ API", version="1.0.0", lifespan=lifespan,
                   description="Research-prototype clinical decision support API with a Digital Hormonal Twin. Not a medical device; outputs are not diagnoses.")
-    app.add_middleware(CORSMiddleware, allow_origins=s.cors_list, allow_credentials=False, allow_methods=["*"], allow_headers=["*"])
+    app.add_middleware(CORSMiddleware, allow_origins=s.cors_list, allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$", allow_credentials=False, allow_methods=["*"], allow_headers=["*"])
 
     @app.middleware("http")
     async def sec_headers(request: Request, call_next):
@@ -58,7 +58,7 @@ def create_app() -> FastAPI:
 
     @app.get("/api/health-check", tags=["meta"])
     def hc():
-        return {"status": "ok", "demo_mode": s.demo_mode}
+        return {"status": "ok", "app": "hormoniq", "demo_mode": s.demo_mode}
 
     return app
 

@@ -10,3 +10,6 @@ backend/storage/
 backend/model_store/*.pt
 .DS_Store
 *.tar.gz
+backend/api.log
+frontend/web.log
+.req-hash

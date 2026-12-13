@@ -13,12 +13,19 @@ export class ApiError extends Error {
 let onUnauthorized: (() => void) | null = null
 export const setUnauthorizedHandler = (fn: () => void) => { onUnauthorized = fn }
 
+const NET_MSG = 'Cannot reach the HormonIQ API. Make sure the backend is running (use ./start.sh, or see the README) and that nothing else is using its port.'
+async function send(url: string, init?: RequestInit) {
+  try { return await fetch(url, init) } catch { throw new ApiError(0, NET_MSG) }
+}
+
 async function parse(res: Response) {
   if (res.ok) return res
   let body: any = null
   try { body = await res.json() } catch { /* not json */ }
   if (res.status === 401 && tokenStore.get() && !res.url.includes('/auth/login')) onUnauthorized?.()
   const d = body?.detail
+  const unreachable = [502, 503, 504].includes(res.status) || (res.status === 404 && body === null)
+  if (unreachable) throw new ApiError(res.status, NET_MSG)
   const msg = typeof d === 'string' ? d : d?.message ?? (body?.errors?.[0] ? `${body.errors[0].field}: ${body.errors[0].message}` : res.statusText)
   throw new ApiError(res.status, msg, d, body?.errors)
 }
@@ -30,14 +37,14 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   let body: BodyInit | undefined
   if (opts.form) body = opts.form
   else if (opts.body !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(opts.body) }
-  const res = await parse(await fetch(`${BASE}/api${path}`, { method: opts.method ?? (body ? 'POST' : 'GET'), headers, body }))
+  const res = await parse(await send(`${BASE}/api${path}`, { method: opts.method ?? (body ? 'POST' : 'GET'), headers, body }))
   return res.headers.get('content-type')?.includes('json') ? res.json() : (res as any)
 }
 
 /** Fetch an authenticated binary (image / pdf) as a Blob. */
 export async function apiBlob(path: string): Promise<Blob> {
   const t = tokenStore.get()
-  const res = await parse(await fetch(`${BASE}/api${path}`, { headers: t ? { Authorization: `Bearer ${t}` } : {} }))
+  const res = await parse(await send(`${BASE}/api${path}`, { headers: t ? { Authorization: `Bearer ${t}` } : {} }))
   return res.blob()
 }
 export async function downloadBlob(path: string, filename: string) {

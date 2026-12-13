@@ -9,7 +9,7 @@
 ![Status](https://img.shields.io/badge/status-research%20prototype-orange)
 ![Backend](https://img.shields.io/badge/backend-FastAPI%20%7C%20SQLAlchemy%20%7C%20PyTorch-009688)
 ![Frontend](https://img.shields.io/badge/frontend-React%20%7C%20TypeScript%20%7C%20Vite-3978F6)
-![Tests](https://img.shields.io/badge/backend%20tests-38%20passing-16A394)
+![Tests](https://img.shields.io/badge/backend%20tests-42%20passing-16A394)
 ![Use](https://img.shields.io/badge/use-education%20%26%20research%20only-E76F7A)
 
 </div>
@@ -105,22 +105,40 @@ All screenshots show **synthetic** demonstration data.
 
 ## Quick start
 
-**Requirements:** Python 3.11+, Node 20+.
+**Requirements:** Python 3.11 to 3.14 and Node 20+. Dependencies are pinned to exact, mutually tested versions (`backend/requirements.txt`, `frontend/package-lock.json`).
+
+**One command (macOS / Linux):**
+
+```bash
+./start.sh            # Windows: python scripts/start.py
+```
+
+On first run it creates `backend/.venv`, installs the pinned dependencies (several minutes; PyTorch is large), starts the API and the web app on **free ports**, runs an automatic register / login / `/me` smoke test, and prints the URL to open (normally http://127.0.0.1:5173). Press Ctrl-C to stop both servers. Options: `--open` opens the browser, `--no-test` skips the smoke test.
+
+If port 8000 is already taken, the launcher says what is using it and picks the next free port automatically; the web app is pointed at the right one. To free 8000 instead: `lsof -nP -iTCP:8000 -sTCP:LISTEN`, then `kill <PID>`.
+
+**Manual start (two terminals):**
 
 ```bash
 # 1. Backend
 cd backend
-python -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000      # interactive API docs: http://localhost:8000/docs
+uvicorn app.main:app --port 8000               # API docs: http://127.0.0.1:8000/docs
 
-# 2. Frontend (new terminal)
+# 2. Frontend
 cd frontend
 npm install
-npm run dev                                     # http://localhost:5173 (proxies /api to :8000)
+npm run dev                                     # http://127.0.0.1:5173 (proxies /api to :8000)
+# if the API is on another port:  VITE_PROXY_TARGET=http://127.0.0.1:8001 npm run dev
 ```
 
-Open http://localhost:5173 and use the **demo login** buttons.
+**Check that authentication works** (API must be running): `python scripts/smoke_test.py [BASE_URL]`. Pass the web app URL to test the proxy as well.
+
+**Troubleshooting**
+- *"Cannot reach the HormonIQ API"* on the login or sign-up form: the backend is not running, or something else is answering on that port. Use `./start.sh`, or check `http://127.0.0.1:8000/api/health-check`, which must return `"app":"hormoniq"`.
+- `[Errno 48] Address already in use`: another process owns the port (often an earlier uvicorn). See above.
+- `pip install` timed out: run the same command again; downloads resume from the cache.
 
 **Docker (API + Postgres + nginx frontend):**
 
@@ -183,7 +201,7 @@ Place a checkpoint at `backend/model_store/multimodal_pcos.pt` (and optionally `
 ## Testing
 
 ```bash
-cd backend && pytest -q            # 38 tests: ML modules, API, RBAC, checkpoint loading
+cd backend && pytest -q            # 42 tests: ML modules, API, auth, RBAC, checkpoint loading
 cd frontend && npx tsc -b && npm run build
 ```
 
@@ -208,6 +226,8 @@ HormonIQ/
 │   └── tests/
 ├── frontend/
 │   └── src/              # pages, components, lib (api, auth, theme, queries)
+├── scripts/              # start.py (launcher), smoke_test.py (live auth check)
+├── start.sh              # one-command launcher
 ├── docs/                 # MODEL_INTEGRATION.md, DEPLOYMENT.md, screenshots
 ├── docker-compose.yml
 └── render.yaml

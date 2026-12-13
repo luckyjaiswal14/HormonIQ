@@ -57,10 +57,11 @@ export function DemoButtons() {
 export function Login() {
   const { login } = useAuth(); const nav = useNavigate(); const loc = useLocation()
   const { register, handleSubmit, formState: { errors, isSubmitting }, setError } = useForm<{ email: string; password: string }>({ resolver: zodResolver(z.object({ email: z.string().email('Enter a valid e-mail'), password: z.string().min(1, 'Enter your password') })) })
-  const submit = handleSubmit(async (v) => { try { await login(v.email, v.password); nav((loc.state as any)?.from ?? '/app') } catch (e: any) { setError('password', { message: e.message }) } })
+  const submit = handleSubmit(async (v) => { try { await login(v.email, v.password); nav((loc.state as any)?.from ?? '/app') } catch (e: any) { setError('root', { message: e.message }) } })
   return (
     <Shell title="Welcome back" sub="Log in to your HormonIQ workspace.">
       <form onSubmit={submit} className="space-y-4" noValidate>
+        {errors.root && <p role="alert" className="rounded-lg border border-alert/30 bg-alert/10 px-3 py-2 text-sm text-alert">{errors.root.message}</p>}
         <Field label="E-mail" error={errors.email?.message}><Input type="email" autoComplete="email" {...register('email')} /></Field>
         <Field label="Password" error={errors.password?.message}><Input type="password" autoComplete="current-password" {...register('password')} /></Field>
         <div className="text-right"><Link to="/forgot-password" className="text-sm text-brand hover:underline">Forgot password?</Link></div>
@@ -77,10 +78,11 @@ export function Signup() {
   const schema = z.object({ full_name: z.string().min(2, 'Enter your name'), email: z.string().email('Enter a valid e-mail'), password: pwSchema, role: z.enum(['patient', 'clinician']), consent: z.literal(true, { error: 'You must accept the privacy notice' }) })
   const { register, handleSubmit, watch, formState: { errors, isSubmitting }, setError } = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { role: 'patient' } as any })
   const pw = watch('password') ?? ''
-  const submit = handleSubmit(async (v) => { try { await signup({ ...v, consent_privacy: true }); toast.success('Account created'); nav('/app') } catch (e: any) { setError('email', { message: e.message }) } })
+  const submit = handleSubmit(async (v) => { try { await signup({ ...v, consent_privacy: true }); toast.success('Account created'); nav('/app') } catch (e: any) { setError('root', { message: e.message }) } })
   return (
     <Shell title="Create your account" sub="Start your health intelligence journey.">
       <form onSubmit={submit} className="space-y-4" noValidate>
+        {errors.root && <p role="alert" className="rounded-lg border border-alert/30 bg-alert/10 px-3 py-2 text-sm text-alert">{errors.root.message}</p>}
         <Field label="Full name" error={errors.full_name?.message}><Input autoComplete="name" {...register('full_name')} /></Field>
         <Field label="E-mail" error={errors.email?.message}><Input type="email" autoComplete="email" {...register('email')} /></Field>
         <Field label="Password" error={errors.password?.message}><Input type="password" autoComplete="new-password" {...register('password')} /></Field>
